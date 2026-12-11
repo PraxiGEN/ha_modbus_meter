@@ -60,7 +60,9 @@ jobs:
           echo "✅ PR title passed"
 
       # Validate PR body
+      # 机器人 PR 不遵循人工模板，仅跳过正文/模板校验，job 仍保持 success
       - name: Validate PR content
+        if: github.event.pull_request.user.type != 'Bot'
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         shell: bash
