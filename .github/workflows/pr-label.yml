@@ -20,7 +20,7 @@ jobs:
     steps:
       - name: Resolve PR from head_sha
         id: pr
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const headSha = context.payload.workflow_run.head_sha;
@@ -38,13 +38,13 @@ jobs:
             core.setOutput('body', open.body || '');
 
       - name: Detect change type and sync label
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           PR_BODY: ${{ steps.pr.outputs.body }}
         with:
           script: |
             const body = process.env.PR_BODY || '';
-            const match = body.match(/\[x\].*(bugfix|new feature|refactor|breaking|docs):/);
+            const match = body.match(/\[x\].*(bugfix|new feature|refactor|breaking|chore|docs):/);
             if (!match) {
               core.setFailed('No change type selected');
               return;
@@ -55,6 +55,7 @@ jobs:
               'new feature': '✨ Feature',
               'refactor': '🔧 Refactor',
               'breaking': '⚠️ Breaking',
+              'chore': '🧹 Chore',
               'docs': '📝 Docs'
             };
             const label = labels[type];
